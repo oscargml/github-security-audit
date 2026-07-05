@@ -1,0 +1,16 @@
+{
+  "name": "oscargml-security",
+  "owner": {
+    "name": "oscargml",
+    "url": "https://github.com/oscargml"
+  },
+  "plugins": [
+    {
+      "name": "github-security-audit",
+      "source": "./",
+      "description": "Structured security & compliance audit of any GitHub profile — exposed secrets, backend vulnerabilities, GDPR/CCPA compliance gaps, with severity levels and a prioritized fix list.",
+      "version": "1.0.0",
+      "author": "oscargml"
+    }
+  ]
+}

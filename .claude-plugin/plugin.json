@@ -1,0 +1,12 @@
+{
+  "name": "github-security-audit",
+  "version": "1.0.0",
+  "description": "Structured security & compliance audit of any GitHub profile — exposed secrets, backend vulnerabilities, GDPR/CCPA compliance gaps, with severity levels and a prioritized fix list.",
+  "author": {
+    "name": "oscargml",
+    "url": "https://github.com/oscargml"
+  },
+  "homepage": "https://github.com/oscargml/github-security-audit",
+  "license": "MIT",
+  "keywords": ["security", "audit", "compliance", "gdpr", "ccpa", "secrets"]
+}

@@ -55,12 +55,23 @@ an analytics tag (the findings that matter).
 
 ## Install & use
 
-This is a [Claude](https://claude.com/claude-code) skill.
+This is a [Claude Code](https://claude.com/claude-code) skill. Install it any of
+three ways:
 
-1. Clone this repo into your skills directory as
-   `~/.claude/skills/github-security-audit/` (it contains `SKILL.md` at the root),
-   or install the packaged [`github-security-audit.skill`](github-security-audit.skill).
-2. In Claude, just ask:
+**A. As a plugin (one command, recommended)** — in Claude Code:
+
+```
+/plugin marketplace add oscargml/github-security-audit
+/plugin install github-security-audit@oscargml-security
+```
+
+**B. Drop-in skill** — clone this repo into your skills directory as
+`~/.claude/skills/github-security-audit/` (it has `SKILL.md` at the root).
+
+**C. Packaged file** — download
+[`github-security-audit.skill`](github-security-audit.skill) and install it.
+
+Then, in Claude, just ask:
 
    > "Audit my GitHub profile for security and compliance — I'm oscargml"
    > "Check my repos for exposed keys"
