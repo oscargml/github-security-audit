@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>github-security-audit — Eval Review (Iteration 1)</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; background: #f8f9fa; color: #212529; }
+  header { background: #1a1a2e; color: white; padding: 1.5rem 2rem; }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  header p { margin: 0.25rem 0 0; opacity: 0.7; font-size: 0.9rem; }
+  nav { background: white; border-bottom: 1px solid #dee2e6; display: flex; padding: 0 2rem; }
+  nav button { padding: 1rem 1.5rem; border: none; background: none; cursor: pointer; font-size: 0.95rem; border-bottom: 3px solid transparent; }
+  nav button.active { border-bottom-color: #0d6efd; color: #0d6efd; font-weight: 600; }
+  .tab-content { display: none; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  /* Benchmark tab */
+  .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+  .stat-card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .stat-card h3 { margin: 0 0 1rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6c757d; }
+  .stat-value { font-size: 2rem; font-weight: 700; }
+  .stat-value.green { color: #198754; }
+  .stat-value.blue { color: #0d6efd; }
+  .delta { font-size: 0.85rem; margin-top: 0.25rem; }
+  .delta.positive { color: #198754; }
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  th { background: #343a40; color: white; padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem; }
+  td { padding: 0.75rem 1rem; border-bottom: 1px solid #dee2e6; font-size: 0.9rem; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 0.2em 0.5em; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+  .badge-green { background: #d1e7dd; color: #0f5132; }
+  .badge-blue { background: #cfe2ff; color: #084298; }
+  .pass { color: #198754; font-weight: 600; }
+  .fail { color: #dc3545; font-weight: 600; }
+
+  /* Outputs tab */
+  .eval-card { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem; overflow: hidden; }
+  .eval-card-header { background: #343a40; color: white; padding: 1rem 1.5rem; }
+  .eval-card-header h3 { margin: 0; font-size: 1rem; }
+  .eval-card-header p { margin: 0.25rem 0 0; opacity: 0.7; font-size: 0.85rem; }
+  .eval-body { padding: 1.5rem; }
+  .side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .run-panel { border: 1px solid #dee2e6; border-radius: 6px; overflow: hidden; }
+  .run-panel-header { padding: 0.75rem 1rem; font-weight: 600; font-size: 0.9rem; }
+  .run-panel-header.with-skill { background: #d1e7dd; color: #0f5132; }
+  .run-panel-header.without-skill { background: #cfe2ff; color: #084298; }
+  .run-panel-body { padding: 1rem; max-height: 500px; overflow-y: auto; }
+  pre { background: #f8f9fa; border-radius: 4px; padding: 0.75rem; font-size: 0.8rem; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  .assertions-list { margin: 0.5rem 0 0; padding: 0; list-style: none; font-size: 0.85rem; }
+  .assertions-list li { padding: 0.3rem 0; }
+  .notes-section { background: #fff3cd; border-radius: 6px; padding: 1rem 1.25rem; margin-top: 1.5rem; }
+  .notes-section h4 { margin: 0 0 0.5rem; color: #664d03; font-size: 0.9rem; }
+  .notes-section ul { margin: 0; padding-left: 1.5rem; font-size: 0.85rem; color: #856404; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>github-security-audit — Eval Review</h1>
+  <p>Iteration 1 · 3 evals · 6 runs (with skill vs. baseline)</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('benchmark')">Benchmark</button>
+  <button onclick="showTab('outputs')">Outputs</button>
+</nav>
+
+<div id="benchmark" class="tab-content active">
+  <h2>Overall Results</h2>
+  <div class="bench-grid">
+    <div class="stat-card">
+      <h3>Pass Rate — with skill</h3>
+      <div class="stat-value green">100%</div>
+      <div class="delta positive">+18pp vs baseline (82%)</div>
+    </div>
+    <div class="stat-card">
+      <h3>Pass Rate — without skill</h3>
+      <div class="stat-value blue">82%</div>
+      <div class="delta">Baseline (no skill)</div>
+    </div>
+  </div>
+
+  <h3>Per-Eval Results</h3>
+  <table>
+    <thead>
+      <tr><th>Eval</th><th>Config</th><th>Pass Rate</th><th>Time (s)</th><th>Tokens</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>oscargml-basic</td>
+        <td><span class="badge badge-green">with skill</span></td>
+        <td class="pass">7/7 (100%)</td>
+        <td>451.5</td>
+        <td>55,542</td>
+      </tr>
+      <tr>
+        <td>oscargml-basic</td>
+        <td><span class="badge badge-blue">without skill</span></td>
+        <td class="pass">7/7 (100%)</td>
+        <td>454.7</td>
+        <td>59,619</td>
+      </tr>
+      <tr>
+        <td>sindresorhus-scan</td>
+        <td><span class="badge badge-green">with skill</span></td>
+        <td class="pass">5/5 (100%)</td>
+        <td>267.8</td>
+        <td>39,021</td>
+      </tr>
+      <tr>
+        <td>sindresorhus-scan</td>
+        <td><span class="badge badge-blue">without skill</span></td>
+        <td>4/5 (80%)</td>
+        <td>271.2</td>
+        <td>39,048</td>
+      </tr>
+      <tr>
+        <td>saas-launch</td>
+        <td><span class="badge badge-green">with skill</span></td>
+        <td class="pass">6/6 (100%)</td>
+        <td>432.8</td>
+        <td>52,260</td>
+      </tr>
+      <tr>
+        <td>saas-launch</td>
+        <td><span class="badge badge-blue">without skill</span></td>
+        <td class="fail">4/6 (67%)</td>
+        <td>472.2</td>
+        <td>53,255</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="notes-section" style="margin-top: 1.5rem;">
+    <h4>Analyst Observations</h4>
+    <ul>
+      <li><strong>Eval 1 (oscargml-basic):</strong> Both configurations passed all 7 assertions — the baseline is strong for a known profile. The skill's main advantage is the structured compliance table format and live-site checking.</li>
+      <li><strong>Eval 2 (sindresorhus-scan):</strong> The skill explicitly stated its sampling strategy ("skipped ~150+ pure utility npm packages") — the baseline did not explain its approach. This is the key differentiator on large repos.</li>
+      <li><strong>Eval 3 (saas-launch):</strong> The skill correctly labeled compliance gaps as High severity and bucketed repos as "launch-critical vs. side projects." The baseline treated these as informational items without severity labels — failing 2 assertions.</li>
+      <li><strong>Baseline unique findings:</strong> CSRF gaps, false privacy claims in Debt-Snowball-Calculator, COPPA risk for speakstar, GitHub Actions SHA pinning. Consider adding these to the skill.</li>
+      <li><strong>Skill is more token-efficient</strong> on complex evals (eval 3: 52,260 vs. 53,255 tokens) while being faster.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="outputs" class="tab-content">
+
+  <!-- Eval 1 -->
+  <div class="eval-card">
+    <div class="eval-card-header">
+      <h3>Eval 1 — oscargml-basic</h3>
+      <p>"Can you audit my GitHub profile for security issues and compliance gaps? My username is oscargml…"</p>
+    </div>
+    <div class="eval-body">
+      <div class="side-by-side">
+        <div class="run-panel">
+          <div class="run-panel-header with-skill">✅ With Skill — 7/7 passed</div>
+          <div class="run-panel-body">
+            <ul class="assertions-list">
+              <li>✅ Security vulnerabilities table present</li>
+              <li>✅ tosscan-full auth rate limiting flagged</li>
+              <li>✅ Compliance table covers all 15 repos</li>
+              <li>✅ speakstar client-side API key risk flagged as High</li>
+              <li>✅ Numbered priority action list present</li>
+              <li>✅ No active real keys found (confirmed correctly)</li>
+              <li>✅ Cookie consent gap for ad-monetized sites flagged</li>
+            </ul>
+            <p style="margin: 1rem 0 0.5rem; font-size: 0.85rem; color: #6c757d;"><strong>Unique findings:</strong></p>
+            <pre>+ llmrank unauthenticated /api/analyze endpoint (High)
++ SSL rejectUnauthorized: false in tosscan DB pool (Medium)
++ Compliance table: full 15-repo matrix with ✅/❌</pre>
+          </div>
+        </div>
+        <div class="run-panel">
+          <div class="run-panel-header without-skill">✅ Without Skill — 7/7 passed</div>
+          <div class="run-panel-body">
+            <ul class="assertions-list">
+              <li>✅ Security vulnerabilities table present</li>
+              <li>✅ tosscan-full auth rate limiting flagged</li>
+              <li>✅ Compliance table covers 4+ repos</li>
+              <li>✅ speakstar architecture risk mentioned</li>
+              <li>✅ Remediation checklist present</li>
+              <li>✅ No real credentials confirmed</li>
+              <li>✅ pianopath/hipotecapath cookie consent flagged</li>
+            </ul>
+            <p style="margin: 1rem 0 0.5rem; font-size: 0.85rem; color: #6c757d;"><strong>Unique findings:</strong></p>
+            <pre>+ SameSite: 'none' in session config (High)
++ Prompt injection in scan.js (Medium)
++ Raw err.message exposure (Medium)
++ False privacy claim in Debt-Snowball-Calculator</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Eval 2 -->
+  <div class="eval-card">
+    <div class="eval-card-header">
+      <h3>Eval 2 — sindresorhus-scan</h3>
+      <p>"hey can you check github.com/sindresorhus for any obvious security problems or exposed secrets? just a quick scan"</p>
+    </div>
+    <div class="eval-body">
+      <div class="side-by-side">
+        <div class="run-panel">
+          <div class="run-panel-header with-skill">✅ With Skill — 5/5 passed</div>
+          <div class="run-panel-body">
+            <ul class="assertions-list">
+              <li>✅ 130+ repos catalogued across 5 pages</li>
+              <li>✅ Explicitly skipped ~150 utility packages</li>
+              <li>✅ Exposed secrets section with files checked</li>
+              <li>✅ Security + compliance sections present</li>
+              <li>✅ Audit Scope Notes explain sampling strategy</li>
+            </ul>
+            <p style="margin: 1rem 0 0.5rem; font-size: 0.85rem; color: #6c757d;"><strong>Findings:</strong></p>
+            <pre>• .env not in .gitignore for caprine (Low)
+• Broad GitHub token scope in notifier-for-github (Low)
+• conf package weak encryption disclaimer (Info)
+• No High/Critical issues found
+• Compliance table: all N/A (correct — no web apps)</pre>
+          </div>
+        </div>
+        <div class="run-panel">
+          <div class="run-panel-header without-skill">⚠️ Without Skill — 4/5 passed</div>
+          <div class="run-panel-body">
+            <ul class="assertions-list">
+              <li>✅ ~1,100 repos mentioned, key ones checked</li>
+              <li>✅ Focused on eslint-plugin-unicorn CI/CD</li>
+              <li>✅ Secrets section with specific files</li>
+              <li>✅ Security findings summary table</li>
+              <li class="fail">❌ Did not explain sampling strategy</li>
+            </ul>
+            <p style="margin: 1rem 0 0.5rem; font-size: 0.85rem; color: #6c757d;"><strong>Unique findings:</strong></p>
+            <pre>+ CODECOV_TOKEN on PR triggers (Low)
++ GitHub Actions not SHA-pinned (Low)
++ Third-party actions with write permissions
+(Deeper CI/CD analysis than skill run)</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Eval 3 -->
+  <div class="eval-card">
+    <div class="eval-card-header">
+      <h3>Eval 3 — saas-launch</h3>
+      <p>"I'm launching a SaaS next month… My username is oscargml… Check everything — keys, vulnerabilities, privacy policies, the works."</p>
+    </div>
+    <div class="eval-body">
+      <div class="side-by-side">
+        <div class="run-panel">
+          <div class="run-panel-header with-skill">✅ With Skill — 6/6 passed</div>
+          <div class="run-panel-body">
+            <ul class="assertions-list">
+              <li>✅ tosscan-full explicitly "Launch-Critical"</li>
+              <li>✅ Missing ToS/PP flagged as [High] in action list</li>
+              <li>✅ 12-entry vulnerability table</li>
+              <li>✅ 3 compliance tables (tosscan, financial, other)</li>
+              <li>✅ 15-item priority list with "fix this week" tier</li>
+              <li>✅ "tosscan is the only launch-blocking property"</li>
+            </ul>
+            <p style="margin: 1rem 0 0.5rem; font-size: 0.85rem; color: #6c757d;"><strong>Notable:</strong></p>
+            <pre>+ PostMessage wildcard flagged as High (new finding!)
++ Prompt injection in scan.js flagged
++ webp2jpeg called out as "compliance gold standard"
++ hipotecapath flagged as "highest-risk non-SaaS"</pre>
+          </div>
+        </div>
+        <div class="run-panel">
+          <div class="run-panel-header without-skill">⚠️ Without Skill — 4/6 passed</div>
+          <div class="run-panel-body">
+            <ul class="assertions-list">
+              <li>✅ tosscan-full drives overall "do not market" verdict</li>
+              <li class="fail">❌ Compliance gaps listed as GDPR items, not High severity</li>
+              <li>✅ Security findings with HIGH/MEDIUM/LOW</li>
+              <li>✅ Privacy & Legal Compliance section</li>
+              <li>✅ Pre-Launch Checklist with blockers tier</li>
+              <li class="fail">❌ No launch-critical vs. side-project buckets</li>
+            </ul>
+            <p style="margin: 1rem 0 0.5rem; font-size: 0.85rem; color: #6c757d;"><strong>Unique findings:</strong></p>
+            <pre>+ CSRF protection gaps (High)
++ Express v5 beta in llmrank (Medium)
++ dist/ committed in privacystrip (Medium)
++ COPPA risk for speakstar (High legal)
++ Missing open-source licenses across 14 repos</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
